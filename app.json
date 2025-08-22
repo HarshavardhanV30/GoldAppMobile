@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "owner": "rajureddy786",
+    "name": "gold-app",
+    "slug": "your-app-slug",
+    "version": "1.0.0",
+    "sdkVersion": "53.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/gold app.jpg",
+    "userInterfaceStyle": "light",
+
+    "splash": {
+      "image": "./assets/gold app.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+
+    "ios": {
+      "supportsTablet": true
+    },
+
+    "android": {
+      "package": "com.harshav.stack0012334",
+      "versionCode": 1,
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/gold app.jpg",
+        "backgroundColor": "#ffffff"
+      }
+    },
+
+    "web": {
+      "favicon": "./assets/gold app.jpg"
+    },
+
+    "extra": {
+      "eas": {
+        "projectId": "c4515252-deaa-40d4-820b-6534aaef5e27"
+      }
+    }
+  }
+}
