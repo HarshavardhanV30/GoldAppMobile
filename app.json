@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "gold-app",
+    "slug": "snack-c7ae49e5-d8f0-4d75-a6e4-e4d9615a89ed",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/goldapp.jpg",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/goldapp.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/goldapp.jpg",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.harisssssssss.first.in"
+    },
+    "web": {
+      "favicon": "./assets/goldapp.jpg"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d483597a-7f03-40d2-af20-1fcbdb1a9de7"
+      }
+    }
+  }
+}
