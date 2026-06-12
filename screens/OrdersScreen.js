@@ -7,7 +7,7 @@ import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { getUserId } from '../Utils/storage';
 
-const BASE_URL = 'https://rendergoldapp-1.onrender.com';
+const BASE_URL = 'https://goldbackend-auyv.onrender.com';
 
 const OrdersScreen = () => {
   const navigation = useNavigation();

@@ -32,7 +32,7 @@ const SellSuccessScreen = () => {
         <View style={styles.row}>
           <MaterialIcons name="call" size={20} color="#888" />
           <Text style={styles.textBlock2}>
-            Our team will call you shortly at <Text style={styles.highlight}>9642173329</Text> to verify your request and schedule pickup.
+            Our team will call you shortly at <Text style={styles.highlight}>8186009630</Text> to verify your request and schedule pickup.
           </Text>
         </View>
 

@@ -8,7 +8,7 @@ import BuyScreen from '../screens/BuyScreen';
 import SellScreen from '../screens/SellScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import DoorstepScreen from '../screens/DoorstepScreen';
-
+import BuyGoldScreen from './screens/SellingScreen';
 // SVG Icons
 // Home and Doorstep made thicker with stroke-width="4"
 const HomeIcon = `<svg width="24" height="24" xmlns="http://www.w3.org/2000/svg">
@@ -58,7 +58,7 @@ const BottomTabs = () => {
         }}
       />
       <Tab.Screen
-        name="Buy"
+        name="Buyings"
         component={BuyScreen}
         options={{
           tabBarIcon: ({ color }) => (
@@ -76,8 +76,26 @@ const BottomTabs = () => {
         }}
       />
       <Tab.Screen
-        name="Doorstep"
+        name="Doorsteppingss"
         component={DoorstepScreen}
+        options={{
+          tabBarIcon: ({ color }) => (
+            <SvgXml xml={DoorstepIcon.replace(/black/g, color)} width={30} height={30} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Profilessssssss"
+        children={() => <ProfileScreen userId={userId} />}
+        options={{
+          tabBarIcon: ({ color }) => (
+            <SvgXml xml={ProfileIcon.replace(/black/g, color)} width={28} height={28} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="newbuygold"
+        component={BuyGoldScreen}
         options={{
           tabBarIcon: ({ color }) => (
             <SvgXml xml={DoorstepIcon.replace(/black/g, color)} width={30} height={30} />

@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "gold-app",
+    "name": "G Buyer",
     "slug": "snack-c7ae49e5-d8f0-4d75-a6e4-e4d9615a89ed",
-    "version": "1.0.0",
+    "version": "1.9.1",
     "orientation": "portrait",
-    "icon": "./assets/goldapp.jpg",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "icon": "./assets/logol.png",
     "splash": {
-      "image": "./assets/goldapp.jpg",
+      "image": "./assets/logol.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -16,19 +16,21 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.harsha575.first.in",
+      "versionCode": 3,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/goldapp.jpg",
+        "foregroundImage": "./assets/logol.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.harisssssssss.first.in"
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
-      "favicon": "./assets/goldapp.jpg"
+      "favicon": "./assets/logol.png"
     },
     "extra": {
       "eas": {
-        "projectId": "d483597a-7f03-40d2-af20-1fcbdb1a9de7"
+        "projectId": "7f4754fd-ed65-4244-8b09-25563ad117da"
       }
     }
   }

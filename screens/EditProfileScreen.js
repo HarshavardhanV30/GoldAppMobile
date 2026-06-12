@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, SafeAreaView, Alert, ActivityIndicator, Modal,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  SafeAreaView,
+  Alert,
+  ActivityIndicator,
+  Modal,
 } from 'react-native';
 import { Feather, MaterialIcons, Entypo } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -25,7 +33,7 @@ const EditProfileScreen = () => {
   const fetchUserData = async (id) => {
     try {
       setLoading(true);
-      const response = await fetch('https://rendergoldapp-1.onrender.com/users/all');
+      const response = await fetch('https://goldbackend-auyv.onrender.com/users/all');
       const users = await response.json();
       const currentUser = users.find((u) => String(u.id) === String(id));
 
@@ -53,7 +61,7 @@ const EditProfileScreen = () => {
 
     try {
       setLoading(true);
-      const response = await fetch(`https://rendergoldapp-1.onrender.com/users/${userId}`, {
+      const response = await fetch(`https://goldbackend-auyv.onrender.com/users/${userId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -103,6 +111,7 @@ const EditProfileScreen = () => {
             onChangeText={setFullName}
             style={styles.input}
             placeholder="Enter your full name"
+            placeholderTextColor="#777"
           />
         </View>
 
@@ -117,6 +126,7 @@ const EditProfileScreen = () => {
             keyboardType="email-address"
             placeholder="Enter your email"
             autoCapitalize="none"
+            placeholderTextColor="#777"
           />
         </View>
 
@@ -130,12 +140,13 @@ const EditProfileScreen = () => {
             style={styles.input}
             keyboardType="phone-pad"
             placeholder="Enter your phone number"
+            placeholderTextColor="#777"
           />
         </View>
 
         {/* Password */}
         <Text style={styles.label}>Password</Text>
-        <View style={styles.inputBox}>
+        <View style={[styles.inputBox, styles.passwordBox]}>
           <Feather name="lock" size={18} color="#FFD700" style={styles.icon} />
           <TextInput
             value={password}
@@ -143,14 +154,28 @@ const EditProfileScreen = () => {
             style={styles.input}
             secureTextEntry={!showPassword}
             placeholder="Enter your password"
+            placeholderTextColor="#777"
           />
-          <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            <Entypo name={showPassword ? 'eye' : 'eye-with-line'} size={18} color="gray" />
+          <TouchableOpacity
+            onPress={() => setShowPassword(!showPassword)}
+            style={styles.eyeButton}
+            activeOpacity={0.7}
+            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+          >
+            <Entypo
+              name={showPassword ? 'eye' : 'eye-with-line'}
+              size={20}
+              color="#666"
+            />
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.saveButton} onPress={handleSaveChanges}>
-          <Text style={styles.saveText}>Save Changes</Text>
+        <TouchableOpacity
+          style={[styles.saveButton, loading && { opacity: 0.8 }]}
+          onPress={handleSaveChanges}
+          disabled={loading}
+        >
+          <Text style={styles.saveText}>{loading ? 'Saving...' : 'Save Changes'}</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -158,7 +183,7 @@ const EditProfileScreen = () => {
       <Modal transparent={true} animationType="fade" visible={loading}>
         <View style={styles.modalOverlay}>
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#FFD700" />
+            <ActivityIndicator size="large" color="#008080" />
             <Text style={styles.loadingText}>Saving...</Text>
           </View>
         </View>
@@ -204,6 +229,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#eee',
     width: '100%',
+    marginBottom: 8,
+  },
+  passwordBox: {
+    paddingRight: 8,
   },
   icon: {
     marginRight: 8,
@@ -212,19 +241,30 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     color: '#000',
+    paddingVertical: 0,
+  },
+  eyeButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   saveButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#008080', // teal color for Save Changes button
     paddingVertical: 14,
     borderRadius: 12,
     marginTop: 30,
     width: '100%',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
   },
   saveText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#000',
+    color: '#fff',
   },
   modalOverlay: {
     flex: 1,

@@ -22,7 +22,7 @@ const SearchScreen = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('https://rendergoldapp-1.onrender.com/products/all');
+        const res = await fetch('https://goldbackend-auyv.onrender.com/products/all');
         const data = await res.json();
         setProducts(data);
       } catch (err) {
@@ -77,7 +77,7 @@ const SearchScreen = () => {
                     ? {
                         uri: 'https://adminapp-1-nk19.onrender.com' + item.image_urls[0],
                       }
-                    : require('../assets/buyinggold.jpg')
+                    : require('../assets/Doorstepgold.jpg')
                 }
                 style={styles.image}
               />

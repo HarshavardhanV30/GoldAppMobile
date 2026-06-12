@@ -37,9 +37,7 @@ const DoorstepScreen = () => {
   const [loading, setLoading] = useState(false);
 
   const [banks, setBanks] = useState([
-    { label: 'The District Co-operative Central Bank Ltd', value: 'DCCB' },
-    { label: 'The Vishakhapatnam Cooperative Bank Ltd', value: 'VCBL' },
-    { label: 'Andhra Pradesh Grameena Vikas Bank (APGVB)', value: 'APGVB' },
+    { label: 'Bank & NBFC', value: 'NBFC' },
   ]);
 
   const handleChange = (key, value) => {
@@ -94,15 +92,38 @@ const DoorstepScreen = () => {
   };
 
   const validateForm = () => {
-    const { fullname, mobile, address, goldweight, goldtype, idproof, loanamount, bank } = form;
+    const {
+      fullname,
+      mobile,
+      address,
+      goldweight,
+      goldtype,
+      idproof,
+      loanamount,
+      bank,
+    } = form;
 
-    if (!fullname || !mobile || !address || !goldweight || !goldtype || !idproof || !loanamount || !bank) {
+    if (
+      !fullname ||
+      !mobile ||
+      !address ||
+      !goldweight ||
+      !goldtype ||
+      !idproof ||
+      !loanamount ||
+      !bank
+    ) {
       Alert.alert('Error', 'All fields must be filled.');
       return false;
     }
 
-    if (!/^\d{10}$/.test(mobile)) {
-      Alert.alert('Error', 'Please enter a valid 10-digit mobile number.');
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+      Alert.alert('Error', 'Enter a valid 10-digit mobile number');
+      return false;
+    }
+
+    if (!/^\d{12}$/.test(idproof)) {
+      Alert.alert('Error', 'Enter a valid 12-digit Aadhaar number');
       return false;
     }
 
@@ -128,7 +149,6 @@ const DoorstepScreen = () => {
     if (!validateForm()) return;
 
     setLoading(true);
-
     const formData = new FormData();
 
     images.forEach((img, index) => {
@@ -144,15 +164,17 @@ const DoorstepScreen = () => {
     });
 
     try {
-      const response = await fetch('https://rendergoldapp-1.onrender.com/loan/add', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-        body: formData,
-      });
+      const response = await fetch(
+        'https://goldbackend-auyv.onrender.com/loan/add',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'multipart/form-data' },
+          body: formData,
+        }
+      );
 
       const result = await response.json();
+
       if (response.ok) {
         Alert.alert('Success', 'Your loan request has been submitted.');
         setForm({
@@ -169,11 +191,9 @@ const DoorstepScreen = () => {
         setImages([]);
         navigation.navigate('loansucess');
       } else {
-        console.error('Server Error:', result);
         Alert.alert('Error', result?.message || 'Submission failed.');
       }
     } catch (err) {
-      console.error('Submit Error:', err);
       Alert.alert('Error', 'Something went wrong while submitting.');
     } finally {
       setLoading(false);
@@ -183,27 +203,35 @@ const DoorstepScreen = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 10 : 2}
       style={{ flex: 1 }}
     >
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
-      >
+      <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.headerRow}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={26} color="#333" />
+            <Ionicons name="arrow-back" size={28} color="#333" />
           </TouchableOpacity>
           <Text style={styles.header}>Doorstep Gold Loan Request</Text>
         </View>
 
-        <Text style={styles.subText}>Upload minimum 3 images of gold item (max 5)</Text>
+        {/* 🔹 BANNER IMAGE ADDED HERE */}
+        <Image
+          source={require('../assets/Doorstepscreen.jpg')}
+          style={styles.bannerImage}
+          resizeMode="contain"
+        />
+
+        <Text style={styles.subText}>
+          Upload minimum 3 images of gold item (max 5)
+        </Text>
 
         <View style={styles.imageContainer}>
           {images.map((img, index) => (
             <View key={index} style={styles.imageWrapper}>
               <Image source={{ uri: img.uri }} style={styles.image} />
-              <TouchableOpacity style={styles.removeButton} onPress={() => removeImage(index)}>
+              <TouchableOpacity
+                style={styles.removeButton}
+                onPress={() => removeImage(index)}
+              >
                 <Text style={styles.removeText}>✕</Text>
               </TouchableOpacity>
             </View>
@@ -228,36 +256,20 @@ const DoorstepScreen = () => {
           setItems={setBanks}
           placeholder="Select Bank"
           style={styles.dropdown}
-          textStyle={{ color: '#000' }}
-          dropDownContainerStyle={{ borderColor: 'turquoise', zIndex: 1000 }}
+          textStyle={{ fontSize: 16 }}
         />
 
-        <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="black" value={form.fullname} onChangeText={(text) => handleChange('fullname', text)} />
-        <TextInput style={styles.input} placeholder="Mobile Number" placeholderTextColor="black" keyboardType="numeric" value={form.mobile} onChangeText={(text) => handleChange('mobile', text)} />
-        <TextInput style={styles.input} placeholder="Address" placeholderTextColor="black" multiline value={form.address} onChangeText={(text) => handleChange('address', text)} />
-        <TextInput style={styles.input} placeholder="Gold Weight in grams" placeholderTextColor="black" keyboardType="numeric" value={form.goldweight} onChangeText={(text) => handleChange('goldweight', text)} />
-        <TextInput style={styles.input} placeholder="Gold Type (e.g., Chain, Coin)" placeholderTextColor="black" value={form.goldtype} onChangeText={(text) => handleChange('goldtype', text)} />
-        <TextInput style={styles.input} placeholder="ID Proof (e.g., Aadhar, PAN)" placeholderTextColor="black" value={form.idproof} onChangeText={(text) => handleChange('idproof', text)} />
-        <TextInput style={styles.input} placeholder="Expected Loan Amount" placeholderTextColor="black" keyboardType="numeric" value={form.loanamount} onChangeText={(text) => handleChange('loanamount', text)} />
-        <TextInput
-          style={[styles.input, { minHeight: 45 }]}
-          placeholder="Remarks (Optional)"
-          placeholderTextColor="black"
-          multiline
-          value={form.remarks}
-          onChangeText={(text) => handleChange('remarks', text)}
-        />
+        <TextInput style={styles.input} placeholder="Full Name" value={form.fullname} onChangeText={t => handleChange('fullname', t)} />
+        <TextInput style={styles.input} placeholder="Mobile Number" keyboardType="numeric" value={form.mobile} onChangeText={t => handleChange('mobile', t)} />
+        <TextInput style={styles.input} placeholder="Address" multiline value={form.address} onChangeText={t => handleChange('address', t)} />
+        <TextInput style={styles.input} placeholder="Gold Weight (grams)" keyboardType="numeric" value={form.goldweight} onChangeText={t => handleChange('goldweight', t)} />
+        <TextInput style={styles.input} placeholder="Gold Type" value={form.goldtype} onChangeText={t => handleChange('goldtype', t)} />
+        <TextInput style={styles.input} placeholder="Aadhaar Number" keyboardType="numeric" value={form.idproof} onChangeText={t => handleChange('idproof', t)} />
+        <TextInput style={styles.input} placeholder="Expected Loan Amount" keyboardType="numeric" value={form.loanamount} onChangeText={t => handleChange('loanamount', t)} />
+        <TextInput style={styles.input} placeholder="Remarks (Optional)" multiline value={form.remarks} onChangeText={t => handleChange('remarks', t)} />
 
-        <TouchableOpacity
-          style={[styles.button, loading && { opacity: 0.6 }]}
-          onPress={handleSubmit}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.buttonText}>Submit Gold Loan Request</Text>
-          )}
+        <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={loading}>
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Submit Gold Loan Request</Text>}
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -268,29 +280,31 @@ export default DoorstepScreen;
 
 const styles = StyleSheet.create({
   container: {
-    padding: 10,
+    padding: 14,
     backgroundColor: '#FAFAFA',
-    paddingBottom: 10,
-    paddingTop: 30,
+    paddingTop: 45,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 15,
-    flexWrap: 'wrap',
+    marginBottom: 12,
   },
   header: {
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: 'bold',
-    color: '#222',
     marginLeft: 10,
-    flexShrink: 1,
+  },
+  bannerImage: {
+    width: '100%',
+    height: 120,
+    marginBottom: 12,
+    borderRadius: 10,
   },
   subText: {
-    fontSize: 13,
-    color: '#777',
-    marginBottom: 12,
+    fontSize: 15,
     textAlign: 'center',
+    marginBottom: 12,
+    color: '#777',
   },
   imageContainer: {
     flexDirection: 'row',
@@ -303,69 +317,63 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   image: {
-    width: 64,
-    height: 64,
+    width: 70,
+    height: 70,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'turquoise',
+    borderColor: '#008080',
   },
   removeButton: {
     position: 'absolute',
     top: -6,
     right: -6,
     backgroundColor: '#FF4444',
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 10,
   },
   removeText: {
     color: '#fff',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: 'bold',
   },
   buttonRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   smallButton: {
-    backgroundColor: 'turquoise',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    backgroundColor: '#008080',
+    paddingVertical: 10,
     borderRadius: 8,
     width: '48%',
-    elevation: 2,
   },
   input: {
     borderWidth: 1,
-    borderColor: 'turquoise',
+    borderColor: '#008080',
     borderRadius: 8,
-    padding: Platform.OS === 'ios' ? 10 : 8,
+    padding: 12,
+    fontSize: 16,
     marginBottom: 12,
     backgroundColor: '#fff',
-    color: '#000',
-    fontSize: 14,
   },
   dropdown: {
     marginBottom: 12,
-    borderColor: 'turquoise',
+    borderColor: '#008080',
     borderRadius: 8,
-    backgroundColor: '#fff',
   },
   button: {
-    backgroundColor: 'turquoise',
-    paddingVertical: 12,
+    backgroundColor: '#008080',
+    paddingVertical: 14,
     borderRadius: 8,
     marginTop: 8,
-    elevation: 3,
   },
   buttonText: {
-    color: '#000',
+    color: '#fff',
     textAlign: 'center',
     fontWeight: '600',
-    fontSize: 15,
+    fontSize: 16,
   },
 });

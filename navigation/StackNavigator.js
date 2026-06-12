@@ -7,7 +7,7 @@ import AuthLanding from '../screens/AuthLanding';
 import LoginScreen from '../screens/LoginScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import HomeScreen from '../screens/HomeScreen';
-import BuyScreen from '../screens/BuyScreen';
+
 import SellScreen from '../screens/SellScreen';
 import profile from '../screens/ProfileScreen';
 import ProductScreen from '../screens/ProductScreen';
@@ -16,6 +16,12 @@ import DeliveryAddressScreen from '../screens/DeliveryAddressScreen';
 import AddressScreen from '../screens/AddressScreen';
 import PaymentScreen from '../screens/PaymentScreen';
 import SearchScreen from '../screens/SearchScreen';
+import YourDetailsScreen from '../screens/CustomersellingdetailsScreen';
+import ReviewConfirmScreen from './screens/ReviewSellingDetailsScreen';
+import PickupSuccessScreen from './screens/PickupRequestedScreen';
+import ApplicationStatusScreen from './screens/sellApplicationstatus';
+
+
 
 const Stack = createNativeStackNavigator();
 
@@ -53,11 +59,6 @@ const StackNavigator = () => {
         component={HomeScreen}
         options={{ title: 'Home' }}
       />
-      <Stack.Screen
-          name="Buy"
-          component={BuyScreen}
-          options={{ title: 'BuyScreen' }}
-        />
         <Stack.Screen
           name="sell"
           component={SellScreen}
@@ -69,6 +70,10 @@ const StackNavigator = () => {
         <Stack.Screen name="Cart" component={CartScreen} />
         <Stack.Screen name="search" component={SearchScreen} />
         <Stack.Screen name="Payment" component={PaymentScreen} />
+        <Stack.Screen name='customerdetail' component={YourDetailsScreen}/>
+        <Stack.Screen name='ReviewScreen' component={ReviewConfirmScreen}/>
+        <Stack.Screen name='pickupScreen' component={PickupSuccessScreen}/>
+        <Stack.Screen name='Sellapplication' component={ApplicationStatusScreen}/>
         <Stack.Screen
           name="Profile"
           component={Profiles}

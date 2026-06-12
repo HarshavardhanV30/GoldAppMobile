@@ -35,16 +35,16 @@ const SupportScreen = () => {
   };
 
   const handleEmailPress = () => {
-    Linking.openURL('mailto:goldbuyersecondhandgoldbuyer@gmail.com?subject=Support%20Request');
+    Linking.openURL('mailto:gbuyergoldbuysell@gmail.com?subject=Support%20Request');
   };
 
   const handlePhonePress = () => {
-    Linking.openURL('tel:+919642173329');
+    Linking.openURL('tel:+918186009630');
   };
 
   const handleWhatsAppPress = () => {
-    const message = 'Hello, I need support regarding my order.';
-    const phoneNumber = '+919642173329';
+    const message = 'Hello, I need to know the order status This is my order ID.';
+    const phoneNumber = '+918186009630';
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     Linking.openURL(url);
   };
@@ -73,7 +73,7 @@ const SupportScreen = () => {
       {emailVisible && (
         <View style={styles.detailBox}>
           <TouchableOpacity onPress={handleEmailPress}>
-            <Text style={styles.detailText}>goldbuyersecondhandgoldbuyer@gmail.com</Text>
+            <Text style={styles.detailText}>gbuyergoldbuysell@gmail.com</Text>
           </TouchableOpacity>
           <Text style={styles.detailSubText}>We'll reply within 24 hours.</Text>
           <Text style={styles.detailSubText}>
@@ -90,7 +90,7 @@ const SupportScreen = () => {
       {phoneVisible && (
         <View style={styles.detailBox}>
           <TouchableOpacity onPress={handlePhonePress}>
-            <Text style={styles.detailText}>+91 96421 73329</Text>
+            <Text style={styles.detailText}>+91 8186009630</Text>
           </TouchableOpacity>
           <Text style={styles.detailSubText}>Available Mon–Sat, 9am–6pm</Text>
           <Text style={styles.detailSubText}>

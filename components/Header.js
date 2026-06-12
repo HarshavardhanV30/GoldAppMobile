@@ -14,7 +14,7 @@ const Header = ({ cartCount = 0, onSearch }) => {
         resizeMode="contain"
       />
       <View style={styles.headerContent}>
-        <Text style={styles.title}>G Buyers</Text>
+        <Text style={styles.title}>G Buyer</Text>
       </View>
       <View style={styles.icons}>
         <TouchableOpacity onPress={() => navigation.navigate('Search')}>

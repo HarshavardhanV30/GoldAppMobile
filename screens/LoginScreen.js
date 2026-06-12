@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, Image, ActivityIndicator,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  ActivityIndicator,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { storeUserId } from '../Utils/storage';
@@ -21,7 +26,7 @@ const LoginScreen = ({ navigation }) => {
     setLoading(true);
 
     try {
-      const response = await fetch('https://rendergoldapp-1.onrender.com/users/login', {
+      const response = await fetch('https://goldbackend-auyv.onrender.com/users/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
@@ -32,8 +37,6 @@ const LoginScreen = ({ navigation }) => {
       if (response.ok && data.user?.id) {
         const userId = data.user.id;
         await storeUserId(userId);
-
-        // ✅ Navigate to MainApp
         navigation.replace('MainApp', { userId });
       } else {
         alert(data.message || 'Invalid credentials');
@@ -53,7 +56,7 @@ const LoginScreen = ({ navigation }) => {
         style={styles.logo}
         resizeMode="contain"
       />
-      <Text style={styles.welcomeText}>G Buyers</Text>
+      <Text style={styles.welcomeText}>G Buyer</Text>
 
       <TextInput
         placeholder="Email or Username"
@@ -72,7 +75,7 @@ const LoginScreen = ({ navigation }) => {
           onChangeText={setPassword}
         />
         <TouchableOpacity onPress={() => setSecureText(!secureText)}>
-          <Feather name={secureText ? 'eye-off' : 'eye'} size={20} color="#888" />
+          <Feather name={secureText ? 'eye-off' : 'eye'} size={20} color="#008080" />
         </TouchableOpacity>
       </View>
 
@@ -87,7 +90,7 @@ const LoginScreen = ({ navigation }) => {
         disabled={loading}
       >
         {loading ? (
-          <ActivityIndicator size="small" color="#000" />
+          <ActivityIndicator size="small" color="#fff" />
         ) : (
           <Text style={styles.loginText}>Login</Text>
         )}
@@ -124,6 +127,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 24,
     textAlign: 'center',
+    color: '#004d4d', // deep teal accent
   },
   input: {
     borderWidth: 1,
@@ -139,27 +143,32 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderRadius: 8,
     paddingHorizontal: 12,
-    marginBottom: 8, // slightly reduced margin to fit forgot password link
+    marginBottom: 8,
   },
   passwordInput: {
     flex: 1,
     paddingVertical: 12,
   },
   forgotPasswordText: {
-    color: '#f4c400',
+    color: '#008080', // teal
     fontWeight: 'bold',
     marginBottom: 16,
     textAlign: 'right',
   },
   loginButton: {
-    backgroundColor: '#f4c400',
+    backgroundColor: '#008080', // teal button color
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 3,
   },
   loginText: {
-    color: '#000',
+    color: '#fff',
     fontWeight: 'bold',
     fontSize: 16,
   },
@@ -167,7 +176,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   signupText: {
-    color: '#f4c400',
+    color: '#008080', // teal for signup link
     fontWeight: 'bold',
   },
 });

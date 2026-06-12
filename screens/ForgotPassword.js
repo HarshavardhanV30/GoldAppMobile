@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,208 +6,225 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  ActivityIndicator
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
 } from 'react-native';
-import { getUserId } from '../Utils/storage'; // Function to retrieve stored userId
+import { Ionicons } from '@expo/vector-icons';
 
 const ForgotPasswordScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [userId, setUserId] = useState(null);
 
-  // Fetch userId from local storage once when screen loads
-  useEffect(() => {
-    const fetchUserId = async () => {
-      try {
-        const id = await getUserId();
-        setUserId(id);
-      } catch (error) {
-        console.log('Error fetching userId:', error);
-      }
-    };
-    fetchUserId();
-  }, []);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleResetPassword = async () => {
     if (!email || !newPassword || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields.');
+      Alert.alert('Error', 'Please fill all fields');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match.');
-      return;
-    }
-
-    if (!userId) {
-      Alert.alert('Error', 'User ID not found. Please log in again.');
+      Alert.alert('Error', 'Passwords do not match');
       return;
     }
 
     setLoading(true);
 
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
       const response = await fetch(
-        'https://rendergoldapp-1.onrender.com/users/forgot-password',
+        'https://goldbackend-auyv.onrender.com/users/forgot-password',
         {
-          method: 'POST',
+          method: 'PUT', // ✅ PUT METHOD
           headers: {
             'Content-Type': 'application/json',
+            Accept: 'application/json',
           },
           body: JSON.stringify({
-            userId: parseInt(userId), // Ensure it's a number
-            email: email,
+            email: email.trim(),
             newPassword: newPassword,
             confirmPassword: confirmPassword,
           }),
+          signal: controller.signal,
         }
       );
 
-      const data = await response.json();
+      clearTimeout(timeoutId);
+
+      const text = await response.text();
+      let data = {};
+
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
 
       if (response.ok) {
-        Alert.alert('Success', data.message || 'Password updated successfully');
-        navigation.goBack(); // Go back to login
+        Alert.alert(
+          'Success',
+          data.message || 'Password updated successfully',
+          [{ text: 'OK', onPress: () => navigation.goBack() }]
+        );
       } else {
-        Alert.alert('Error', data.message || 'Something went wrong');
+        Alert.alert(
+          'Error',
+          data.message || 'Failed to update password'
+        );
       }
     } catch (error) {
-      Alert.alert('Error', 'Network error occurred');
+      console.log('Forgot Password Error:', error);
+
+      Alert.alert(
+        'Network Error',
+        'Server not reachable. Please try again later.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.lockIcon}>
-        <Text style={styles.lockIconText}>🔒</Text>
-      </View>
-
-      <Text style={styles.title}>Forgot Password?</Text>
-      <Text style={styles.subtitle}>Don't worry, we'll help you reset it.</Text>
-
-      <Text style={styles.inputLabel}>Registered Email</Text>
-      <View style={styles.inputContainer}>
-        <TextInput
-          placeholder="Enter your registered email Id"
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-      </View>
-
-      <Text style={styles.inputLabel}>New Password</Text>
-      <View style={styles.inputContainer}>
-        <TextInput
-          placeholder="Enter new password"
-          style={styles.input}
-          value={newPassword}
-          onChangeText={setNewPassword}
-          secureTextEntry
-        />
-      </View>
-
-      <Text style={styles.inputLabel}>Confirm Password</Text>
-      <View style={styles.inputContainer}>
-        <TextInput
-          placeholder="Re-enter password"
-          style={styles.input}
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          secureTextEntry
-        />
-      </View>
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleResetPassword}
-        disabled={loading}
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: '#fff' }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
       >
-        {loading ? (
-          <ActivityIndicator color="#000" />
-        ) : (
-          <Text style={styles.buttonText}>Reset Password</Text>
-        )}
-      </TouchableOpacity>
+        {/* Back Button */}
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Ionicons name="arrow-back" size={26} color="#008080" />
+        </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Text style={styles.backText}>
-          Back to <Text style={styles.loginText}>Login</Text>
-        </Text>
-      </TouchableOpacity>
-    </View>
+        {/* Icon */}
+        <View style={styles.lockIcon}>
+          <Ionicons name="lock-closed" size={36} color="#008080" />
+        </View>
+
+        <Text style={styles.title}>Forgot Password?</Text>
+        <Text style={styles.subtitle}>Reset your password securely</Text>
+
+        {/* Email */}
+        <Text style={styles.inputLabel}>Registered
+          
+           Email</Text>
+        <View style={styles.inputWrapper}>
+          <Ionicons name="mail-outline" size={22} color="#008080" />
+          <TextInput
+            style={styles.input}
+            placeholder="Enter registered email"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+        </View>
+
+        {/* New Password */}
+        <Text style={styles.inputLabel}>New Password</Text>
+        <View style={styles.inputWrapper}>
+          <Ionicons name="lock-closed-outline" size={22} color="#008080" />
+          <TextInput
+            style={styles.input}
+            placeholder="New password"
+            value={newPassword}
+            onChangeText={setNewPassword}
+            secureTextEntry={!showNewPassword}
+          />
+          <TouchableOpacity onPress={() => setShowNewPassword(!showNewPassword)}>
+            <Ionicons
+              name={showNewPassword ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color="#008080"
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Confirm Password */}
+        <Text style={styles.inputLabel}>Confirm Password</Text>
+        <View style={styles.inputWrapper}>
+          <Ionicons name="shield-checkmark-outline" size={22} color="#008080" />
+          <TextInput
+            style={styles.input}
+            placeholder="Confirm password"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            secureTextEntry={!showConfirmPassword}
+          />
+          <TouchableOpacity
+            onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+          >
+            <Ionicons
+              name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color="#008080"
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Submit Button */}
+        <TouchableOpacity
+          style={[styles.button, loading && { opacity: 0.7 }]}
+          onPress={handleResetPassword}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Reset Password</Text>
+          )}
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    backgroundColor: '#fff',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  container: { padding: 24, marginTop: 30 },
+  backButton: { marginBottom: 10 },
   lockIcon: {
-    backgroundColor: '#FFF9DB',
+    backgroundColor: '#E0F2F1',
     borderRadius: 50,
     padding: 16,
+    alignSelf: 'center',
     marginBottom: 20,
   },
-  lockIconText: {
-    fontSize: 30,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 4,
-  },
+  title: { fontSize: 22, fontWeight: 'bold', textAlign: 'center' },
   subtitle: {
     fontSize: 14,
     color: '#666',
+    textAlign: 'center',
     marginBottom: 20,
   },
-  inputLabel: {
-    alignSelf: 'flex-start',
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 8,
-  },
-  inputContainer: {
-    width: '100%',
+  inputLabel: { fontSize: 14, marginBottom: 8 },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#F3F4F6',
     borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    padding: 12,
     marginBottom: 16,
   },
-  input: {
-    fontSize: 16,
-  },
+  input: { flex: 1, fontSize: 16 },
   button: {
-    backgroundColor: '#FFD700',
-    paddingVertical: 14,
+    backgroundColor: '#008080',
+    padding: 14,
     borderRadius: 8,
-    width: '100%',
     alignItems: 'center',
-    marginBottom: 24,
   },
-  buttonText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  backText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  loginText: {
-    color: '#FFD700',
-    fontWeight: 'bold',
-  },
+  buttonText: { color: '#fff', fontWeight: 'bold' },
 });
 
 export default ForgotPasswordScreen;

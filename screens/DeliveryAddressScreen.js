@@ -45,7 +45,7 @@ const SelectedAddress = () => {
       setLoading(true);
 
       const res = await fetch(
-        `https://rendergoldapp-1.onrender.com/users/loginaddress?userId=${uid}`
+        `https://goldbackend-auyv.onrender.com/users/loginaddress?userId=${uid}`
       );
       const data = await res.json();
 
@@ -106,7 +106,7 @@ const SelectedAddress = () => {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#2D74A5" />
+        <ActivityIndicator size="large" color="#008080" />
         <Text style={{ marginTop: 10 }}>Loading addresses...</Text>
       </View>
     );
@@ -139,7 +139,7 @@ const SelectedAddress = () => {
                 key={addressId}
                 style={[
                   styles.addressItem,
-                  selectedId === addressId && { backgroundColor: '#e6f7ff' },
+                  selectedId === addressId && { backgroundColor: '#e0f2f1' },
                 ]}
                 onPress={() => setSelectedId(addressId)}
               >
@@ -201,13 +201,13 @@ const styles = StyleSheet.create({
   addButton: {
     alignSelf: 'flex-end',
     marginBottom: 10,
-    backgroundColor: '#f1f1f1',
+    backgroundColor: '#e0f2f1',
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 5,
   },
   addButtonText: {
-    color: '#007bff',
+    color: '#008080',
     fontWeight: '600',
   },
   listContainer: {
@@ -241,21 +241,21 @@ const styles = StyleSheet.create({
   },
   badge: {
     marginLeft: 10,
-    backgroundColor: '#e0e0ff',
+    backgroundColor: '#b2dfdb',
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
   badgeText: {
     fontSize: 10,
-    color: '#3333cc',
+    color: '#004d40',
   },
   button: {
     position: 'absolute',
     bottom: 20,
     left: 16,
     right: 16,
-    backgroundColor: '#2D74A5',
+    backgroundColor: '#008080',
     padding: 14,
     borderRadius: 6,
     alignItems: 'center',

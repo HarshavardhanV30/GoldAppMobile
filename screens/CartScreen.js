@@ -7,7 +7,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { getUserId } from '../Utils/storage';
 import { Feather } from '@expo/vector-icons';
 
-const BASE_URL = 'https://rendergoldapp-1.onrender.com';
+// Updated to your new production backend URL
+const BASE_URL = 'https://goldbackend-auyv.onrender.com';
 
 const CartScreen = () => {
   const navigation = useNavigation();
@@ -16,8 +17,10 @@ const CartScreen = () => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Fetch items from the updated Get Cart List API
   const fetchCartItems = async () => {
     try {
+      setLoading(true);
       const userId = await getUserId();
       if (!userId) throw new Error('User ID not found');
 
@@ -62,6 +65,7 @@ const CartScreen = () => {
     });
   };
 
+  // Connected securely to your clean Delete API endpoint
   const handleDeleteItem = async (item) => {
     const cartId = item.cartId || item._id || item.id;
 
@@ -80,6 +84,7 @@ const CartScreen = () => {
           style: 'destructive',
           onPress: async () => {
             try {
+              // Normalized url string path to prevent routing errors
               const response = await fetch(`${BASE_URL}/order/cartdelete/${cartId}`, {
                 method: 'DELETE',
               });
@@ -88,7 +93,13 @@ const CartScreen = () => {
 
               if (response.ok) {
                 Alert.alert('Deleted', result.message || 'Item removed from cart.');
-                fetchCartItems();
+                
+                // If it was a buy now item, simply clear the local state instead of re-fetching the full cart
+                if (route.params?.from === 'buyNow') {
+                  setCartItems([]);
+                } else {
+                  fetchCartItems();
+                }
               } else {
                 Alert.alert('Error', result.message || 'Failed to delete item.');
               }
@@ -123,7 +134,7 @@ const CartScreen = () => {
       ) : (
         <>
           {cartItems.map((item, index) => (
-            <View key={index} style={styles.itemContainer}>
+            <View key={item.cartId || item._id || index} style={styles.itemContainer}>
               <Image source={{ uri: item.image }} style={styles.itemImage} />
               <View style={styles.itemDetails}>
                 <Text style={styles.itemName}>{item.name}</Text>

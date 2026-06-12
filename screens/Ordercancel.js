@@ -13,7 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { RadioButton } from 'react-native-paper';
 
-const BASE_URL = 'https://rendergoldapp-1.onrender.com';
+const BASE_URL = 'https://goldbackend-auyv.onrender.com';
 
 const CancelOrderScreen = ({ navigation, route }) => {
   const [selectedReason, setSelectedReason] = useState('');

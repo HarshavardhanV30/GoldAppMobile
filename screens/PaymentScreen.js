@@ -7,7 +7,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getUserId } from '../Utils/storage';
 
-const BASE_URL = 'https://rendergoldapp-1.onrender.com';
+const BASE_URL = 'https://goldbackend-auyv.onrender.com';
 
 const PaymentScreen = () => {
   const navigation = useNavigation();

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -55,6 +55,7 @@ const faqs = [
 const FAQsScreen = () => {
   const navigation = useNavigation();
   const [expandedIndexes, setExpandedIndexes] = useState([]);
+  const scrollViewRef = useRef(null);
 
   const toggleAnswer = (index) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -63,11 +64,20 @@ const FAQsScreen = () => {
       setExpandedIndexes(expandedIndexes.filter((i) => i !== index));
     } else {
       setExpandedIndexes([...expandedIndexes, index]);
+
+      // Scroll down automatically after expanding
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 200);
     }
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      ref={scrollViewRef}
+      style={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Back Button */}
       <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
         <Feather name="arrow-left" size={24} color="#000" />

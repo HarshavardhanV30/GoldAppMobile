@@ -1,18 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
-  StyleSheet,
+  SheetStyle,
   ScrollView,
   Alert,
   ActivityIndicator,
+  StyleSheet,
 } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import { getUserId } from '../Utils/storage';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { getUserId, removeUserId } from '../Utils/storage'; // Added removeUserId for actual logout handling
 
-const API_URL = 'https://rendergoldapp-1.onrender.com/users/all';
+const API_URL = 'https://goldbackend-auyv.onrender.com/users/all';
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -20,45 +21,61 @@ const ProfileScreen = () => {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchProfileData = async () => {
-      try {
-        const uid = await getUserId();
-        if (!uid) {
-          Alert.alert('Error', 'User ID not found. Please login again.');
-          navigation.replace('Login');
-          return;
-        }
-
-        setUserId(uid);
-
-        const response = await fetch(API_URL);
-        const allUsers = await response.json();
-
-        const matchedUser = allUsers.find((user) => String(user.id) === String(uid));
-
-        if (matchedUser) {
-          setUserData(matchedUser);
-        } else {
-          Alert.alert('Error', 'User not found');
-        }
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        Alert.alert('Error', 'Failed to fetch profile data');
-      } finally {
-        setLoading(false);
+  const fetchProfileData = async () => {
+    try {
+      setLoading(true);
+      const uid = await getUserId();
+      
+      if (!uid) {
+        Alert.alert('Error', 'User ID not found. Please login again.');
+        navigation.replace('Login');
+        return;
       }
-    };
 
-    fetchProfileData();
-  }, []);
+      setUserId(uid);
+
+      const response = await fetch(API_URL);
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      
+      const allUsers = await response.json();
+
+      // Clean check: force both items to strings and strip any potential whitespace
+      const matchedUser = allUsers.find(
+        (user) => String(user.id).trim() === String(uid).trim()
+      );
+
+      if (matchedUser) {
+        setUserData(matchedUser);
+      } else {
+        Alert.alert('Error', 'Unable to load user data. User matching failed.');
+      }
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      Alert.alert('Error', 'Failed to fetch profile data from server.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // useFocusEffect ensures profile refreshes if you return from the Edit Profile screen
+  useFocusEffect(
+    useCallback(() => {
+      fetchProfileData();
+    }, [])
+  );
 
   const handleLogout = () => {
     Alert.alert('Logout', 'Are you sure you want to logout?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Logout',
-        onPress: () => navigation.replace('Login'),
+        style: 'destructive',
+        onPress: async () => {
+          await removeUserId(); // Clear token out of storage on logout
+          navigation.replace('Login');
+        },
       },
     ]);
   };
@@ -66,8 +83,8 @@ const ProfileScreen = () => {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#FFD700" />
-        <Text>Loading profile...</Text>
+        <ActivityIndicator size="large" color="#20B2AA" />
+        <Text style={styles.loadingText}>Loading profile...</Text>
       </View>
     );
   }
@@ -77,7 +94,7 @@ const ProfileScreen = () => {
       {/* Header Row with Back Button */}
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
+          <Ionicons name="arrow-back" size={24} color="#004d4d" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Profile</Text>
       </View>
@@ -87,12 +104,13 @@ const ProfileScreen = () => {
           {userData?.full_name || userData?.fullName || userData?.name || 'No Name'}
         </Text>
         <Text style={styles.email}>{userData?.email || 'No Email'}</Text>
+        {userData?.phone && <Text style={styles.phone}>{userData.phone}</Text>}
 
         <TouchableOpacity
           style={styles.editButton}
           onPress={() => navigation.navigate('editprofile', { userId })}
         >
-          <Feather name="edit" size={16} color="#000" />
+          <Feather name="edit" size={16} color="#fff" />
           <Text style={styles.editButtonText}>Edit Profile</Text>
         </TouchableOpacity>
       </View>
@@ -104,7 +122,7 @@ const ProfileScreen = () => {
           style={styles.supportItem}
           onPress={() => navigation.navigate('faq')}
         >
-          <Feather name="help-circle" size={20} color="#000" />
+          <Feather name="help-circle" size={20} color="#20B2AA" />
           <Text style={styles.supportText}>FAQs</Text>
         </TouchableOpacity>
 
@@ -112,7 +130,7 @@ const ProfileScreen = () => {
           style={styles.supportItem}
           onPress={() => navigation.navigate('support')}
         >
-          <Feather name="message-circle" size={20} color="#000" />
+          <Feather name="message-circle" size={20} color="#20B2AA" />
           <Text style={styles.supportText}>Support</Text>
         </TouchableOpacity>
 
@@ -120,19 +138,19 @@ const ProfileScreen = () => {
           style={styles.supportItem}
           onPress={() => navigation.navigate('Orders')}
         >
-          <Feather name="shopping-bag" size={20} color="#000" />
+          <Feather name="shopping-bag" size={20} color="#20B2AA" />
           <Text style={styles.supportText}>My Orders</Text>
         </TouchableOpacity>
       </View>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <Feather name="log-out" size={18} color="red" />
+        <Feather name="log-out" size={18} color="#20B2AA" />
         <Text style={styles.logoutText}>Logout</Text>
       </TouchableOpacity>
 
       <View style={styles.footerNote}>
         <Text style={styles.footerText}>Version 1.0.0</Text>
-        <Text style={styles.footerText}>© 2025 G Buyers. All rights reserved.</Text>
+        <Text style={styles.footerText}>© 2026 G Buyers. All rights reserved.</Text>
       </View>
     </ScrollView>
   );
@@ -144,13 +162,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    paddingTop: 80,
+    paddingTop: 60,
     paddingHorizontal: 16,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  loadingText: {
+    marginTop: 10,
+    color: '#555',
   },
   headerRow: {
     flexDirection: 'row',
@@ -161,7 +184,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '600',
     marginLeft: 10,
-    color: '#000',
+    color: '#004d4d',
   },
   profileCard: {
     backgroundColor: '#fff',
@@ -170,20 +193,30 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderRadius: 12,
     elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   name: {
     fontSize: 20,
     fontWeight: '600',
-    marginBottom: 10,
+    marginBottom: 5,
+    color: '#004d4d',
   },
   email: {
     fontSize: 14,
     color: '#555',
     marginBottom: 5,
   },
+  phone: {
+    fontSize: 13,
+    color: '#777',
+    marginBottom: 10,
+  },
   editButton: {
     flexDirection: 'row',
-    backgroundColor: '#FFD700',
+    backgroundColor: '#20B2AA', 
     paddingHorizontal: 15,
     paddingVertical: 8,
     borderRadius: 8,
@@ -193,7 +226,7 @@ const styles = StyleSheet.create({
   editButtonText: {
     marginLeft: 8,
     fontWeight: '600',
-    color: '#000',
+    color: '#fff',
   },
   supportCard: {
     backgroundColor: '#fff',
@@ -201,11 +234,16 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderRadius: 12,
     elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   supportHeader: {
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 15,
+    color: '#004d4d',
   },
   supportItem: {
     flexDirection: 'row',
@@ -221,7 +259,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor: 'red',
+    borderColor: '#20B2AA',
     borderWidth: 1,
     borderRadius: 12,
     paddingVertical: 12,
@@ -229,13 +267,14 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     marginLeft: 8,
-    color: 'red',
+    color: '#20B2AA',
     fontWeight: '600',
     fontSize: 16,
   },
   footerNote: {
     alignItems: 'center',
     marginBottom: 30,
+    marginTop: 10,
   },
   footerText: {
     fontSize: 12,

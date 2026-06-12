@@ -42,7 +42,7 @@ const LoanRequestSuccessScreen = () => {
           <Ionicons name="document-text-outline" size={20} color="#555" />
           <Text style={styles.infoText}>
             For any queries, please contact us at:{"\n"}
-            <Text style={{ fontWeight: 'bold' }}>Phone: +91 96421 73329</Text>{"\n"}
+            <Text style={{ fontWeight: 'bold' }}>Phone: +91 8186009630</Text>{"\n"}
             Please keep your ID proof and income documents ready for faster processing.
           </Text>
         </View>

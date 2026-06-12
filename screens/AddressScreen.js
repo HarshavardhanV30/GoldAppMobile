@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, ScrollView, Alert
+  StyleSheet, ScrollView, Alert,
+  KeyboardAvoidingView, Platform,
+  Keyboard, TouchableWithoutFeedback
 } from 'react-native';
 import { Ionicons, MaterialIcons, FontAwesome } from '@expo/vector-icons';
 import { getUserId } from '../Utils/storage';
@@ -20,6 +22,8 @@ const indianStates = [
 ];
 
 const AddDeliveryAddress = ({ navigation, route }) => {
+  const scrollRef = useRef(null);
+
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [pincode, setPincode] = useState('');
@@ -92,7 +96,7 @@ const AddDeliveryAddress = ({ navigation, route }) => {
 
     try {
       setLoading(true);
-      const res = await fetch('https://rendergoldapp-1.onrender.com/users/addresses', {
+      const res = await fetch('https://goldbackend-auyv.onrender.com/users/addresses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -116,110 +120,134 @@ const AddDeliveryAddress = ({ navigation, route }) => {
       style={[styles.typeBtn, addressType === type && styles.typeBtnActive]}
       onPress={() => setAddressType(type)}
     >
-      <Text style={[styles.typeBtnText, addressType === type && styles.typeBtnTextActive]}>{type}</Text>
+      <Text style={[styles.typeBtnText, addressType === type && styles.typeBtnTextActive]}>
+        {type}
+      </Text>
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Delivery Address</Text>
-        <View style={{ width: 24 }} />
-      </View>
-      <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
-        {/* Input fields */}
-        {[
-          { icon: <Ionicons name="person-outline" />, value: fullName, setter: setFullName, placeholder: 'Full Name' },
-          { icon: <Ionicons name="call-outline" />, value: phoneNumber, setter: setPhoneNumber, placeholder: 'Mobile Number', keyboardType: 'phone-pad', maxLength:10 },
-          { icon: <Ionicons name="location-outline" />, value: pincode, setter: setPincode, placeholder: 'Pincode', keyboardType: 'numeric', maxLength:6, autofill: handleAutoFillLocation }
-        ].map((field, idx) => (
-          <View key={idx} style={styles.inputBox}>
-            {field.icon}
-            <TextInput
-              style={styles.input}
-              placeholder={field.placeholder}
-              value={field.value}
-              onChangeText={field.setter}
-              keyboardType={field.keyboardType}
-              maxLength={field.maxLength}
-            />
-            {field.autofill && (
-              <TouchableOpacity onPress={field.autofill}>
-                <Text style={styles.auto}>Auto</Text>
-              </TouchableOpacity>
-            )}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={styles.wrapper}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Ionicons name="arrow-back" size={24} color="#333" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Delivery Address</Text>
+            <View style={{ width: 24 }} />
           </View>
-        ))}
 
-        <View style={styles.inputBox}>
-          <MaterialIcons name="home" size={20} color="gray" />
-          <TextInput
-            style={styles.input}
-            placeholder="Flat/House No, Building"
-            value={addressLine1}
-            onChangeText={setAddressLine1}
-          />
-        </View>
-        <View style={styles.inputBox}>
-          <Ionicons name="navigate-outline" size={20} color="gray" />
-          <TextInput
-            style={styles.input}
-            placeholder="Street, Locality"
-            value={addressLine2}
-            onChangeText={setAddressLine2}
-          />
-        </View>
+          <ScrollView
+            ref={scrollRef}
+            style={styles.container}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 40 }}
+          >
 
-        <View style={styles.row}>
-          <View style={styles.inputSmall}>
-            <FontAwesome name="building-o" size={20} color="gray" />
-            <TextInput
-              style={styles.input}
-              placeholder="City"
-              value={city}
-              onChangeText={setCity}
-            />
-          </View>
-          <View style={styles.inputSmall}>
-            <FontAwesome name="map" size={20} color="gray" />
-            <Picker
-              selectedValue={state}
-              style={styles.picker}
-              onValueChange={val => setState(val)}
+            {[
+              { icon: <Ionicons name="person-outline" />, value: fullName, setter: setFullName, placeholder: 'Full Name' },
+              { icon: <Ionicons name="call-outline" />, value: phoneNumber, setter: setPhoneNumber, placeholder: 'Mobile Number', keyboardType: 'phone-pad', maxLength: 10 },
+              { icon: <Ionicons name="location-outline" />, value: pincode, setter: setPincode, placeholder: 'Pincode', keyboardType: 'numeric', maxLength: 6, autofill: handleAutoFillLocation }
+            ].map((field, idx) => (
+              <View key={idx} style={styles.inputBox}>
+                {field.icon}
+                <TextInput
+                  style={styles.input}
+                  placeholder={field.placeholder}
+                  value={field.value}
+                  onChangeText={field.setter}
+                  keyboardType={field.keyboardType}
+                  maxLength={field.maxLength}
+                />
+                {field.autofill && (
+                  <TouchableOpacity onPress={field.autofill}>
+                    <Text style={styles.auto}>Auto</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ))}
+
+            <View style={styles.inputBox}>
+              <MaterialIcons name="home" size={20} color="gray" />
+              <TextInput
+                style={styles.input}
+                placeholder="Flat/House No, Building"
+                value={addressLine1}
+                onChangeText={setAddressLine1}
+              />
+            </View>
+
+            <View style={styles.inputBox}>
+              <Ionicons name="navigate-outline" size={20} color="gray" />
+              <TextInput
+                style={styles.input}
+                placeholder="Street, Locality"
+                value={addressLine2}
+                onChangeText={setAddressLine2}
+              />
+            </View>
+
+            <View style={styles.row}>
+              <View style={styles.inputSmall}>
+                <FontAwesome name="building-o" size={20} color="gray" />
+                <TextInput
+                  style={styles.input}
+                  placeholder="City"
+                  value={city}
+                  onChangeText={setCity}
+                />
+              </View>
+
+              <View style={styles.inputSmall}>
+                <FontAwesome name="map" size={20} color="gray" />
+                <Picker
+                  selectedValue={state}
+                  style={styles.picker}
+                  onValueChange={val => setState(val)}
+                >
+                  <Picker.Item label="Select State" value="" />
+                  {indianStates.map(s => (
+                    <Picker.Item key={s} label={s} value={s} />
+                  ))}
+                </Picker>
+              </View>
+            </View>
+
+            <View style={styles.inputBox}>
+              <Ionicons name="map-outline" size={20} color="gray" />
+              <TextInput
+                style={styles.input}
+                placeholder="Landmark (Optional)"
+                value={landmark}
+                onChangeText={setLandmark}
+              />
+            </View>
+
+            <Text style={styles.label}>Address Type</Text>
+            <View style={styles.typeContainer}>
+              {['Home', 'Work', 'Other'].map(renderTypeButton)}
+            </View>
+
+            <TouchableOpacity
+              style={[styles.saveBtn, loading && { opacity: 0.7 }]}
+              onPress={handleSave}
+              disabled={loading}
             >
-              <Picker.Item label="Select State" value="" />
-              {indianStates.map(s => <Picker.Item key={s} label={s} value={s} />)}
-            </Picker>
-          </View>
-        </View>
+              <Text style={styles.saveBtnText}>
+                {loading ? 'Saving...' : 'Save & Continue'}
+              </Text>
+            </TouchableOpacity>
 
-        <View style={styles.inputBox}>
-          <Ionicons name="map-outline" size={20} color="gray" />
-          <TextInput
-            style={styles.input}
-            placeholder="Landmark (Optional)"
-            value={landmark}
-            onChangeText={setLandmark}
-          />
+          </ScrollView>
         </View>
-
-        <Text style={styles.label}>Address Type</Text>
-        <View style={styles.typeContainer}>
-          {['Home','Work','Other'].map(renderTypeButton)}
-        </View>
-
-        <TouchableOpacity
-          style={[styles.saveBtn, loading && { opacity: 0.7 }]}
-          onPress={handleSave}
-          disabled={loading}
-        >
-          <Text style={styles.saveBtnText}>{loading ? 'Saving...' : 'Save & Continue'}</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -240,7 +268,7 @@ const styles = StyleSheet.create({
   typeBtnActive: { backgroundColor: '#333', borderColor: '#333' },
   typeBtnText: { color: '#333', fontSize: 14 },
   typeBtnTextActive: { color: '#fff' },
-  saveBtn: { backgroundColor: '#FF6F00', paddingVertical: 16, borderRadius: 10, alignItems: 'center', marginBottom: 30 },
+  saveBtn: { backgroundColor: '#008080', paddingVertical: 16, borderRadius: 10, alignItems: 'center', marginBottom: 30 },
   saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });
 
